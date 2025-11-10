@@ -1,5 +1,14 @@
 // Small JS for mobile nav toggle and simple interactions
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+	// Create default admin account if it doesn't exist
+	var adminUser = findUserByIdentity('admin');
+	if (!adminUser) {
+		var users = getUsers();
+		var adminHash = await hashPassword('123');
+		users.push({ fullname: 'Administrator', identity: 'admin', passwordHash: adminHash });
+		saveUsers(users);
+	}
+
 	var toggle = document.getElementById('navToggle');
 	var nav = document.getElementById('mainNav');
 	if (toggle && nav) {
@@ -168,7 +177,7 @@ document.addEventListener('submit', async function (e) {
 		var id = form.elements['identity'].value.trim();
 		var pw = form.elements['password'].value;
 		if (!id) { showFormError(form.elements['identity'], 'Vui lòng nhập số điện thoại hoặc email'); return; }
-		if (!pw || pw.length < 6) { showFormError(form.elements['password'], 'Mật khẩu phải có ít nhất 6 ký tự'); return; }
+		if (!pw || pw.length < 3) { showFormError(form.elements['password'], 'Mật khẩu phải có ít nhất 3 ký tự'); return; }
 		var user = findUserByIdentity(id);
 		if (!user) { showFormError(form.elements['identity'], 'Tài khoản không tồn tại. Vui lòng đăng ký.'); return; }
 		var h = await hashPassword(pw);
@@ -189,7 +198,7 @@ document.addEventListener('submit', async function (e) {
 		var agree = form.elements['agree'].checked;
 		if (!name) { showFormError(form.elements['fullname'], 'Nhập họ và tên'); return; }
 		if (!iden) { showFormError(form.elements['identity'], 'Nhập số điện thoại hoặc email'); return; }
-		if (!pw || pw.length < 6) { showFormError(form.elements['password'], 'Mật khẩu phải có ít nhất 6 ký tự'); return; }
+		if (!pw || pw.length < 3) { showFormError(form.elements['password'], 'Mật khẩu phải có ít nhất 3 ký tự'); return; }
 		if (pw !== cpw) { showFormError(form.elements['confirm_password'], 'Mật khẩu không khớp'); return; }
 		if (!agree) { showFormError(form.elements['agree'], 'Bạn phải đồng ý với điều khoản'); return; }
 		if (findUserByIdentity(iden)) { showFormError(form.elements['identity'], 'Tài khoản đã tồn tại. Vui lòng đăng nhập.'); return; }
